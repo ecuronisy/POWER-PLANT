@@ -1,32 +1,46 @@
-##  **Pasos para el uso de la aplicación**
+# POWER-PLANT
 
+Flask REST API that calculates merit-order power plant load allocation using `pandas`.
 
-1. Abrir la carperta "POWER-PLANT" en el IDE
+## Architecture
 
-2. Abrir un terminal bash
+1. **Input (`POST /power`):** Receives a JSON payload containing target `load`, fuel costs (`gas`, `kerosine`, `co2`, `wind%`), and available `powerplants`.
+2. **Merit-Order Calculation:**
+   - Computes unit generation cost based on fuel price and plant efficiency (`gas / efficiency`, `kerosine / efficiency`, `0` for wind).
+   - Allocates wind turbines first according to `wind%` and subtracts that output from the total `load`.
+   - Distributes the remaining load greedily across thermal plants sorted by lowest unit cost up to each plant's `pmax`.
+3. **Output:** Returns a JSON array with the allocated power (`p`) for each plant (`201 Created`).
 
-3. Instalar virualenv
+## Usage
 
-`  pip install virtualenv`
+1. Create and activate a virtual environment:
 
-4. Crear entorno virtual
+   ```bash
+   python -m venv .venv
+   # Windows (Git Bash)
+   source .venv/Scripts/activate
+   # Linux / macOS
+   source .venv/bin/activate
+   ```
 
-`  py -m virtualenv python_modules`
+2. Install dependencies:
 
-5. Activar entorno virtual
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-`  source ./python_modules/Scripts/activate`
+3. Run the API:
 
-6. Descargar dependencias (Instalar archivo requirements.txt)
+   ```bash
+   python main.py
+   ```
 
-`  pip install -r ".\requirements.txt"`
+4. Send a `POST` request with `payload.json` to `http://127.0.0.1:8888/power`:
 
-7. Levantar aplicacion
+   ```bash
+   curl -X POST [http://127.0.0.1:8888/power](http://127.0.0.1:8888/power) \
+     -H "Content-Type: application/json" \
+     -d @payload.json
+   ```
 
-`  python main.py`
-
-8. Postman
-
-`  http://127.0.0.1:8888/power`
-
-<image src="/images/post.png" alt="Ejemplo de llamada POST desde Postman">
+![POST request example in Postman](images/post.png)
